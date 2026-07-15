@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FilterFlow AI</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <aside class="rail">
+      <div class="brand-mark" aria-label="FilterFlow AI"></div>
+      <nav class="rail-nav" aria-label="主导航">
+        <button class="rail-item" id="myNavButton" title="我的项目"><span>□</span><small>我的</small></button>
+        <button class="rail-item" id="newNavButton" title="新建图片"><span>＋</span><small>新的</small></button>
+        <button class="rail-item active" id="imageNavButton" title="图片首页"><span>▣</span><small>图像</small></button>
+      </nav>
+    </aside>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <span class="api-pill" id="apiStatus">API 检查中</span>
+      </header>
+
+      <section id="homeView" class="home-view">
+        <div class="breadcrumb">图片 <span>›</span> <b>AI照片滤镜</b></div>
+        <div class="hero-copy">
+          <h1>使用 FilterFlow AI 的 AI 照片滤镜将图片转化为艺术品</h1>
+          <p>通过自然语言生成调色参数，实时预览，并基于原始图片完成高清导出。</p>
+        </div>
+
+        <div class="hero-grid">
+          <div class="sample-card">
+            <img src="/assets/sample-still-life.png" alt="水彩风格静物示例" />
+            <button class="ghost-icon" id="useDemoButton" title="使用示例">↗</button>
+          </div>
+
+          <div class="upload-card" id="dropZone">
+            <input id="fileInput" type="file" accept="image/*" hidden />
+            <button class="upload-button" id="uploadButton">↑ 上传图片</button>
+            <p>或拖放图片至此处、粘贴图片 URL</p>
+            <div class="try-row">
+              <span></span>
+              <small>试试这些</small>
+              <span></span>
+            </div>
+            <div class="thumb-row">
+              <button class="thumb t1" title="冷调"></button>
+              <button class="thumb t2" title="胶片"></button>
+              <button class="thumb t3" title="暖光"></button>
+              <button class="thumb t4" title="自然"></button>
+              <button class="thumb t5" title="人像"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="myView" class="my-view hidden">
+        <div class="my-head">
+          <div>
+            <span class="section-kicker">项目库</span>
+            <h1>我的项目</h1>
+          </div>
+          <button class="primary small" id="myNewButton">新建图片</button>
+        </div>
+        <div class="project-list" id="projectList"></div>
+      </section>
+
+      <section id="editorView" class="editor-view hidden">
+        <div class="editor-head">
+          <div>
+            <div class="breadcrumb">图片 <span>›</span> <b id="projectName">编辑项目</b></div>
+            <h2>FilterFlow 调色工作台</h2>
+          </div>
+          <div class="head-actions">
+            <button class="icon-button" id="undoButton" title="撤销">↶</button>
+            <button class="icon-button" id="redoButton" title="重做">↷</button>
+            <button class="primary small" id="newImageButton">新图片</button>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <aside class="history-panel panel">
+            <div class="panel-title">
+              <h3>历史版本</h3>
+              <span id="versionCount">0</span>
+            </div>
+            <div class="version-list" id="versionList"></div>
+          </aside>
+
+          <section class="preview-panel">
+            <div class="preview-toolbar">
+              <div>
+                <b id="imageMeta">预览</b>
+                <small>原图参数链路</small>
+              </div>
+              <div class="segmented">
+                <button class="active" id="effectMode">效果</button>
+                <button id="originalMode">原图</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="previewCanvas"></canvas>
+              <div class="render-badge" id="renderBadge">Canvas 实时预览</div>
+            </div>
+          </section>
+
+          <aside class="control-panel">
+            <section class="panel chat-panel">
+              <div class="panel-title">
+                <h3>AI 对话</h3>
+                <span id="chatStatus">就绪</span>
+              </div>
+              <div class="message-list" id="messageList"></div>
+              <div class="quick-prompts">
+                <button data-prompt="做成清冷日系，但保留自然细节">清冷日系</button>
+                <button data-prompt="太黄了，高光再低一点">压高光</button>
+                <button data-prompt="加一点电影胶片质感">胶片感</button>
+              </div>
+              <form class="chat-form" id="chatForm">
+                <input id="chatInput" placeholder="描述你想要的滤镜" />
+                <button class="primary" type="submit">发送</button>
+              </form>
+            </section>
+
+            <section class="panel scene-panel">
+              <div class="panel-title">
+                <h3>场景分析</h3>
+                <span id="sceneType">待分析</span>
+              </div>
+              <div class="scene-grid" id="sceneGrid"></div>
+              <div class="candidate-list" id="candidateList"></div>
+            </section>
+
+            <section class="panel params-panel">
+              <div class="panel-title">
+                <h3>专业调色</h3>
+                <button class="text-button" id="resetButton">恢复原图</button>
+              </div>
+              <div class="param-tabs" id="paramTabs" role="tablist" aria-label="调色参数组">
+                <button class="active" data-group="curve">曲线</button>
+                <button data-group="hue">色相</button>
+                <button data-group="saturation">饱和</button>
+                <button data-group="luminance">明度</button>
+                <button data-group="basic">基础</button>
+              </div>
+              <canvas class="parameter-graph" id="parameterGraph" aria-label="当前参数曲线"></canvas>
+              <div class="slider-list" id="sliderList"></div>
+            </section>
+
+            <section class="panel export-panel">
+              <div class="panel-title">
+                <h3>高清导出</h3>
+                <span id="exportStatus">原始分辨率</span>
+              </div>
+              <div class="export-row">
+                <select id="formatSelect">
+                  <option value="jpeg">JPG</option>
+                  <option value="png">PNG</option>
+                </select>
+                <input id="qualityInput" type="number" min="70" max="100" value="94" />
+                <button class="primary" id="exportButton">导出</button>
+              </div>
+              <a class="download-link hidden" id="downloadLink" href="#" target="_blank">下载文件</a>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast hidden" id="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

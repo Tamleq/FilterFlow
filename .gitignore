@@ -1,0 +1,7 @@
+data/uploads/*
+data/exports/*
+!data/uploads/.gitkeep
+!data/exports/.gitkeep
+__pycache__/
+*.pyc
+.env
